@@ -1,0 +1,21 @@
+{
+  "name": "quoday",
+  "version": "1.0.0",
+  "description": "Daily inspirational quotes mobile app",
+  "scripts": {
+    "backend": "cd backend && npm run dev",
+    "frontend": "cd frontend && npx expo start",
+    "install-all": "npm run install-backend && npm run install-frontend",
+    "install-backend": "cd backend && npm install",
+    "install-frontend": "cd frontend && npm install",
+    "setup-backend": "cd backend && npm run prisma:generate && npm run prisma:push",
+    "dev": "concurrently \"npm run backend\" \"npm run frontend\"",
+    "prisma-studio": "cd backend && npm run prisma:studio"
+  },
+  "keywords": ["quotes", "daily", "motivation", "mobile", "expo"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

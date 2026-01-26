@@ -1,0 +1,183 @@
+Quoday/
+│
+├── 📖 Documentation Files
+│   ├── README.md                   # Complete setup & deployment guide
+│   ├── QUICKSTART.md              # 10-minute setup guide
+│   ├── ARCHITECTURE.md            # System architecture & data flow
+│   ├── FEATURES.md                # Feature checklist & roadmap
+│   ├── PROJECT_SUMMARY.md         # Project overview & summary
+│   └── FILE_TREE.txt              # This file
+│
+├── 🔧 Root Configuration
+│   ├── package.json               # Root scripts (install-all, dev, etc.)
+│   └── .gitignore                 # Git ignore patterns
+│
+├── 🖥️  Backend/ (Node.js + Express + Prisma + MongoDB)
+│   │
+│   ├── 📦 Configuration
+│   │   ├── package.json           # Dependencies: express, prisma, jwt, expo-server-sdk
+│   │   ├── .env.example           # Environment variable template
+│   │   └── .gitignore
+│   │
+│   ├── 🗄️  Database (Prisma)
+│   │   └── prisma/
+│   │       └── schema.prisma      # MongoDB schema: User & Favorite models
+│   │
+│   └── 📁 src/
+│       │
+│       ├── 🚀 server.js           # Main Express server
+│       │                          # - Route setup
+│       │                          # - Middleware config
+│       │                          # - Cron job initialization
+│       │                          # - Error handling
+│       │
+│       ├── 🔒 middleware/
+│       │   └── auth.js            # JWT authentication middleware
+│       │                          # - Token verification
+│       │                          # - User extraction
+│       │
+│       ├── 🛣️  routes/
+│       │   ├── auth.js            # POST /auth/google
+│       │   │                      # - Google OAuth verification
+│       │   │                      # - User creation/lookup
+│       │   │                      # - JWT generation
+│       │   │
+│       │   ├── user.js            # GET  /user/profile
+│       │   │                      # PATCH /user/profile
+│       │   │                      # PATCH /user/preferences
+│       │   │                      # PATCH /user/notifications
+│       │   │
+│       │   ├── quotes.js          # GET /quotes/today
+│       │   │                      # GET /quotes/categories
+│       │   │                      # - Personalized quote logic
+│       │   │                      # - Daily caching
+│       │   │
+│       │   └── favorites.js       # GET    /favorites
+│       │                          # POST   /favorites
+│       │                          # DELETE /favorites/:id
+│       │
+│       ├── ⚙️  services/
+│       │   ├── quoteService.js    # API Ninjas integration
+│       │   │                      # - getQuoteByCategory()
+│       │   │                      # - getQuoteOfTheDay()
+│       │   │                      # - getPersonalizedQuote()
+│       │   │
+│       │   ├── notificationService.js  # Expo push notifications
+│       │   │                           # - sendPushNotification()
+│       │   │                           # - sendBatchPushNotifications()
+│       │   │
+│       │   └── cronService.js     # Daily quote scheduler
+│       │                          # - Runs at 00:05 UTC daily
+│       │                          # - Generates quotes for all users
+│       │                          # - Sends push notifications
+│       │
+│       └── 🛠️  utils/
+│           └── prisma.js          # Prisma client singleton
+│
+│
+└── 📱 Frontend/ (React Native + Expo + TypeScript)
+    │
+    ├── 📦 Configuration
+    │   ├── package.json           # Dependencies: expo, expo-router, axios
+    │   ├── app.json               # Expo configuration
+    │   ├── .env.example           # Environment variable template
+    │   └── .gitignore
+    │
+    ├── 📱 app/ (Expo Router - File-based Navigation)
+    │   │
+    │   ├── 🎨 _layout.tsx         # Root layout wrapper
+    │   │                          # - SafeAreaProvider
+    │   │                          # - Stack navigator
+    │   │
+    │   ├── 🔄 index.tsx           # Splash/Auth check screen
+    │   │                          # - Check JWT token
+    │   │                          # - Redirect to welcome or home
+    │   │
+    │   ├── 👋 welcome.tsx         # Welcome screen
+    │   │                          # - App intro
+    │   │                          # - Google Sign-In button
+    │   │                          # - Feature highlights
+    │   │
+    │   ├── 📝 onboarding.tsx      # 2-step onboarding flow
+    │   │                          # Step 1: Name input
+    │   │                          # Step 2: Category selection
+    │   │                          # - Progress indicator
+    │   │                          # - Notification registration
+    │   │
+    │   └── 🗂️  (tabs)/           # Tab Navigator
+    │       │
+    │       ├── _layout.tsx        # Tab layout config
+    │       │                      # - 3 tabs: Home, Favorites, Profile
+    │       │                      # - Icons & styling
+    │       │
+    │       ├── 🏠 home.tsx        # Home screen (Daily Quote)
+    │       │                      # - Display today's quote
+    │       │                      # - Share button
+    │       │                      # - Add to favorites
+    │       │                      # - Pull-to-refresh
+    │       │
+    │       ├── ❤️  favorites.tsx  # Favorites list
+    │       │                      # - Display saved quotes
+    │       │                      # - Share favorite
+    │       │                      # - Delete with confirmation
+    │       │
+    │       └── 👤 profile.tsx     # Profile & Settings
+    │                              # - User info display
+    │                              # - Edit preferences
+    │                              # - Notification toggle
+    │                              # - Sign out
+    │
+    ├── 🔌 services/
+    │   ├── api.ts                 # Axios API client
+    │   │                          # - Base URL config
+    │   │                          # - JWT interceptors
+    │   │                          # - All API methods
+    │   │
+    │   ├── auth.ts                # Authentication service
+    │   │                          # - Google OAuth flow
+    │   │                          # - Token storage (SecureStore)
+    │   │                          # - Sign in/out methods
+    │   │
+    │   └── notifications.ts       # Push notification service
+    │                              # - Register for push
+    │                              # - Get Expo push token
+    │                              # - Send token to backend
+    │
+    └── 🎨 constants/
+        └── index.ts               # App constants
+                                   # - Color scheme
+                                   # - Quote categories
+                                   # - Config values
+
+
+═══════════════════════════════════════════════════════════════
+
+📊 Statistics
+
+Total Files:        30+
+Backend Files:      12
+Frontend Files:     12
+Documentation:      6
+Lines of Code:      ~3,000
+
+Technologies:
+- Frontend:         React Native, Expo, TypeScript
+- Backend:          Node.js, Express
+- Database:         MongoDB + Prisma
+- Auth:             Google OAuth + JWT
+- Notifications:    Expo Push + Node-cron
+- External API:     API Ninjas
+
+═══════════════════════════════════════════════════════════════
+
+🎯 Key Files to Explore
+
+1. backend/src/server.js           → Main API server
+2. backend/prisma/schema.prisma    → Database models
+3. backend/src/services/cronService.js  → Daily notification logic
+4. frontend/app/(tabs)/home.tsx    → Main quote screen
+5. frontend/app/onboarding.tsx     → User setup flow
+6. frontend/services/api.ts        → API integration
+7. README.md                       → Setup instructions
+
+═══════════════════════════════════════════════════════════════
