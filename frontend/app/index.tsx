@@ -18,7 +18,7 @@ export default function Index() {
       // Small delay for splash effect
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
-      if (isAuthenticated) {
+      if (!isAuthenticated) {
         router.replace('/(tabs)/home');
       } else {
         router.replace('/welcome');

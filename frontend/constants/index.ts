@@ -14,15 +14,15 @@ export const QUOTE_CATEGORIES = [
 ];
 
 export const Colors = {
-  primary: '#6366F1',
-  primaryDark: '#4F46E5',
-  secondary: '#8B5CF6',
-  background: '#F9FAFB',
+  primary: '#8B5E3C',       // Marron principal (titres, accents)
+  primaryDark: '#5C3A21',   // Marron foncé (header, focus)
+  secondary: '#E2B65C',     // Doré doux (icônes, highlights)
+  background: '#FAF7F2',    // Fond crème très clair
   white: '#FFFFFF',
-  black: '#111827',
-  gray: '#6B7280',
-  lightGray: '#E5E7EB',
-  border: '#D1D5DB',
-  error: '#EF4444',
-  success: '#10B981',
+  black: '#2B1E14',         // Noir chaud (texte principal)
+  gray: '#8F857D',          // Gris chaud (texte secondaire)
+  lightGray: '#E6DED6',     // Séparateurs, cards
+  border: '#D8CFC6',        // Bordures subtiles
+  error: '#B5473A',         // Rouge terre cuite
+  success: '#6E8B5C',       // Vert olive doux
 };
