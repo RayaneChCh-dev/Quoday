@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from 'axios/dist/axios.js';
 import * as SecureStore from 'expo-secure-store';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';

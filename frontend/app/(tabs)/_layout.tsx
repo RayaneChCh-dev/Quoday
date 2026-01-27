@@ -14,8 +14,9 @@ export default function TabsLayout() {
           borderTopWidth: 1,
           borderTopColor: Colors.lightGray,
           paddingTop: 8,
-          paddingBottom: 8,
-          height: 60,
+          paddingBottom: 24,
+          height: 75,
+
         },
         tabBarLabelStyle: {
           fontSize: 12,
@@ -29,6 +30,15 @@ export default function TabsLayout() {
           title: 'Home',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="home" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="search"
+        options={{
+          title: 'Search',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="search" size={size} color={color} />
           ),
         }}
       />
