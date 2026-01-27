@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  # Quoday Backend API
+  api:
+    build: .
+    container_name: quoday-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_ALGORITHM=${JWT_ALGORITHM:-HS256}
+      - JWT_EXPIRATION_DAYS=${JWT_EXPIRATION_DAYS:-30}
+      - DEBUG=${DEBUG:-False}
+      - API_NINJAS_KEY=${API_NINJAS_KEY}
+      - CORS_ORIGINS=${CORS_ORIGINS}
+    env_file:
+      - .env
+    depends_on:
+      - db
+    restart: unless-stopped
+    networks:
+      - quoday-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Local PostgreSQL database (optional, if not using NeonDB)
+  db:
+    image: postgres:15-alpine
+    container_name: quoday-postgres
+    environment:
+      - POSTGRES_USER=quoday
+      - POSTGRES_PASSWORD=quoday_password
+      - POSTGRES_DB=quoday_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - quoday-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quoday"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis (optional, for future caching)
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: quoday-redis
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis_data:/data
+  #   restart: unless-stopped
+  #   networks:
+  #     - quoday-network
+
+volumes:
+  postgres_data:
+  # redis_data:
+
+networks:
+  quoday-network:
+    driver: bridge
