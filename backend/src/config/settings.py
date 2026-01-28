@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     # External APIs
     API_NINJAS_KEY: str = ""
 
+    # Google OAuth
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: str = ""
+    GOOGLE_REDIRECT_URI: str = "http://localhost:8000/auth/google/callback"
+
     # CORS
     CORS_ORIGINS: list = ["*"]
 

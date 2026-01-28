@@ -1,20 +1,20 @@
 """
-Quote functionality tests
+Quote functionality tests (using Citation model)
 """
 import pytest
 
 
 def test_create_quote_authenticated(client, auth_token):
-    """Test creating a quote with authentication"""
+    """Test creating a citation with authentication"""
     query = """
     mutation {
-        createQuote(input: {
-            content: "This is a test quote"
+        createCitation(input: {
+            msg: "This is a test quote"
         }) {
             id
-            content
-            author {
-                username
+            msg
+            user {
+                pseudo
             }
         }
     }
@@ -29,15 +29,15 @@ def test_create_quote_authenticated(client, auth_token):
     assert response.status_code == 200
     data = response.json()
     assert "data" in data
-    assert data["data"]["createQuote"]["content"] == "This is a test quote"
+    assert data["data"]["createCitation"]["msg"] == "This is a test quote"
 
 
 def test_create_quote_unauthenticated(client):
-    """Test creating a quote without authentication fails"""
+    """Test creating a citation without authentication fails"""
     query = """
     mutation {
-        createQuote(input: {
-            content: "This should fail"
+        createCitation(input: {
+            msg: "This should fail"
         }) {
             id
         }
@@ -51,15 +51,15 @@ def test_create_quote_unauthenticated(client):
     assert "Authentication required" in str(data["errors"])
 
 
-def test_get_quotes_feed(client, sample_quote):
+def test_get_quotes_feed(client, sample_citation):
     """Test getting quotes feed"""
     query = """
     query {
-        quotes(limit: 10, offset: 0) {
+        quotesFeed(limit: 10, offset: 0) {
             id
-            content
-            author {
-                username
+            msg
+            user {
+                pseudo
             }
         }
     }
@@ -70,18 +70,18 @@ def test_get_quotes_feed(client, sample_quote):
 
     data = response.json()
     assert "data" in data
-    assert "quotes" in data["data"]
-    assert len(data["data"]["quotes"]) > 0
+    assert "quotesFeed" in data["data"]
+    assert len(data["data"]["quotesFeed"]) > 0
 
 
 def test_get_daily_quote(client, db_session, sample_user):
     """Test getting daily quote"""
-    from src.models import Quote
+    from src.models import Citation
 
     # Create a daily quote
-    daily_quote = Quote(
-        author_id=sample_user.id,
-        content="Daily inspiration",
+    daily_quote = Citation(
+        user_id=sample_user.id,
+        msg="Daily inspiration",
         is_daily=True
     )
     db_session.add(daily_quote)
@@ -91,7 +91,7 @@ def test_get_daily_quote(client, db_session, sample_user):
     query {
         dailyQuote {
             id
-            content
+            msg
             isDaily
         }
     }
@@ -102,19 +102,19 @@ def test_get_daily_quote(client, db_session, sample_user):
 
     data = response.json()
     assert "data" in data
-    assert data["data"]["dailyQuote"]["content"] == "Daily inspiration"
+    assert data["data"]["dailyQuote"]["msg"] == "Daily inspiration"
     assert data["data"]["dailyQuote"]["isDaily"] is True
 
 
 def test_quotes_pagination(client, db_session, sample_user):
     """Test quotes feed pagination"""
-    from src.models import Quote
+    from src.models import Citation
 
     # Create multiple quotes
     for i in range(5):
-        quote = Quote(
-            author_id=sample_user.id,
-            content=f"Quote number {i}",
+        quote = Citation(
+            user_id=sample_user.id,
+            msg=f"Quote number {i}",
             is_daily=False
         )
         db_session.add(quote)
@@ -123,8 +123,8 @@ def test_quotes_pagination(client, db_session, sample_user):
     # Test limit
     query = """
     query {
-        quotes(limit: 2, offset: 0) {
-            content
+        quotesFeed(limit: 2, offset: 0) {
+            msg
         }
     }
     """
@@ -132,13 +132,13 @@ def test_quotes_pagination(client, db_session, sample_user):
     response = client.post("/graphql", json={"query": query})
     data = response.json()
 
-    assert len(data["data"]["quotes"]) == 2
+    assert len(data["data"]["quotesFeed"]) == 2
 
     # Test offset
     query = """
     query {
-        quotes(limit: 2, offset: 2) {
-            content
+        quotesFeed(limit: 2, offset: 2) {
+            msg
         }
     }
     """
@@ -146,4 +146,4 @@ def test_quotes_pagination(client, db_session, sample_user):
     response = client.post("/graphql", json={"query": query})
     data = response.json()
 
-    assert len(data["data"]["quotes"]) == 2
+    assert len(data["data"]["quotesFeed"]) == 2

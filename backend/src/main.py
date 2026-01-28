@@ -1,16 +1,19 @@
 """
 Quoday API - FastAPI + GraphQL Backend
-Main application entry point
+Main application entry point - Version refactorisée avec middleware GraphQL
 """
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.sessions import SessionMiddleware
 from strawberry.fastapi import GraphQLRouter
 import strawberry
 from contextlib import asynccontextmanager
 
 from .config.settings import get_settings
-from .config.database import get_db, init_db
+from .config.database import init_db
 from .resolvers import Query, Mutation
+from .graphql import get_graphql_context
+from .routes import auth_router
 
 settings = get_settings()
 
@@ -21,13 +24,15 @@ async def lifespan(app: FastAPI):
     Lifespan context manager for startup/shutdown events
     """
     # Startup: Initialize database
-    print("🚀 Starting Quoday API...")
-    print(f"📊 Initializing database...")
+    print("[START] Starting Quoday API...")
+    print("[DB] Initializing database...")
     init_db()
-    print("✅ Database initialized")
+    print("[OK] Database initialized")
+    print("[AUTH] GraphQL Auth Middleware: ENABLED")
+    print("[ENDPOINT] GraphQL endpoint: http://localhost:8000/graphql")
     yield
     # Shutdown
-    print("👋 Shutting down Quoday API...")
+    print("[STOP] Shutting down Quoday API...")
 
 
 # Create FastAPI app
@@ -37,6 +42,9 @@ app = FastAPI(
     description="GraphQL API for Quoday - Quote sharing social platform",
     lifespan=lifespan
 )
+
+# Add SessionMiddleware for OAuth
+app.add_middleware(SessionMiddleware, secret_key=settings.JWT_SECRET)
 
 # Configure CORS
 app.add_middleware(
@@ -52,26 +60,18 @@ app.add_middleware(
 schema = strawberry.Schema(query=Query, mutation=Mutation)
 
 
-# Context getter for GraphQL
-async def get_context(request: Request):
-    """
-    Create context for GraphQL resolvers
-    Contains request and database session
-    """
-    return {
-        "request": request,
-        "db": next(get_db())
-    }
-
-
-# Create GraphQL router
+# Create GraphQL router avec le nouveau context middleware
+# Le context middleware injecte automatiquement current_user dans le context
 graphql_app = GraphQLRouter(
     schema,
-    context_getter=get_context
+    context_getter=get_graphql_context
 )
 
 # Mount GraphQL endpoint
 app.include_router(graphql_app, prefix="/graphql")
+
+# Mount REST authentication routes (OAuth)
+app.include_router(auth_router)
 
 
 @app.get("/")

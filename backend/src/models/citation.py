@@ -4,9 +4,9 @@ Citation model - Modèle citation
 import uuid
 from datetime import datetime
 from sqlalchemy import Column, String, DateTime, Boolean, Text, ForeignKey
-from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from ..config.database import Base
+from ..utils import GUID
 
 
 class Citation(Base):
@@ -19,12 +19,12 @@ class Citation(Base):
     """
     __tablename__ = "citations"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id = Column(GUID(), primary_key=True, default=uuid.uuid4)
     msg = Column(Text, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
 
     # user_id nullable → permet les citations réelles (personnalités) sans utilisateur
-    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    user_id = Column(GUID(), ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
 
     # Pour les citations réelles (personnalités)
     author_name = Column(String(255), nullable=True)

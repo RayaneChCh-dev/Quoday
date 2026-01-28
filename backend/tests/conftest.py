@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from src.main import app
 from src.config.database import Base, get_db
-from src.models import User, Quote, Like, Comment
+from src.models import User, Citation, Comment, Subscription
 from src.auth.password import hash_password
 
 
@@ -62,7 +62,7 @@ def sample_user(db_session):
     Create a sample user for testing
     """
     user = User(
-        username="testuser",
+        pseudo="testuser",
         email="test@example.com",
         password_hash=hash_password("password123"),
         avatar_url="https://example.com/avatar.jpg"
@@ -70,6 +70,41 @@ def sample_user(db_session):
     db_session.add(user)
     db_session.commit()
     db_session.refresh(user)
+
+    # Create subscription for user
+    subscription = Subscription(
+        user_id=user.id,
+        plan="free"
+    )
+    db_session.add(subscription)
+    db_session.commit()
+
+    return user
+
+
+@pytest.fixture
+def premium_user(db_session):
+    """
+    Create a premium user for testing
+    """
+    user = User(
+        pseudo="premiumuser",
+        email="premium@example.com",
+        password_hash=hash_password("password123"),
+        avatar_url="https://example.com/premium.jpg"
+    )
+    db_session.add(user)
+    db_session.commit()
+    db_session.refresh(user)
+
+    # Create premium subscription
+    subscription = Subscription(
+        user_id=user.id,
+        plan="premium"
+    )
+    db_session.add(subscription)
+    db_session.commit()
+
     return user
 
 
@@ -94,16 +129,52 @@ def auth_token(client, sample_user):
 
 
 @pytest.fixture
-def sample_quote(db_session, sample_user):
+def premium_auth_token(client, premium_user):
     """
-    Create a sample quote for testing
+    Get authentication token for premium user
     """
-    quote = Quote(
-        author_id=sample_user.id,
-        content="This is a test quote",
+    query = """
+    mutation {
+        login(input: {
+            email: "premium@example.com"
+            password: "password123"
+        }) {
+            token
+        }
+    }
+    """
+    response = client.post("/graphql", json={"query": query})
+    data = response.json()
+    return data["data"]["login"]["token"]
+
+
+@pytest.fixture
+def sample_citation(db_session, sample_user):
+    """
+    Create a sample citation for testing
+    """
+    citation = Citation(
+        user_id=sample_user.id,
+        msg="This is a test citation",
         is_daily=False
     )
-    db_session.add(quote)
+    db_session.add(citation)
     db_session.commit()
-    db_session.refresh(quote)
-    return quote
+    db_session.refresh(citation)
+    return citation
+
+
+@pytest.fixture
+def sample_comment(db_session, sample_user, sample_citation):
+    """
+    Create a sample comment for testing
+    """
+    comment = Comment(
+        user_id=sample_user.id,
+        citation_id=sample_citation.id,
+        content="This is a test comment"
+    )
+    db_session.add(comment)
+    db_session.commit()
+    db_session.refresh(comment)
+    return comment
